@@ -21,6 +21,7 @@ type State = {
   paused: number;
   idle: boolean;
   autostart: boolean;
+  executable: string;
   from: number;
   to: number;
   sources: string[];
@@ -454,6 +455,8 @@ function settingsPage() {
     <div class="line heading"><h2>Исключения</h2>${btn("exclude", icon("plus") + " Добавить", "", "outline")}</div>
     <p>Новые интервалы для исключённых программ и доменов пропускаются.</p>
     ${s.excluded.map((k) => `<div class="row">${source(k)}${btn("include", icon("close"), k, "square", "Вернуть в учёт")}</div>`).join("")}
+    <div class="line heading"><h2>Доступ для ИИ через MCP</h2>${btn("mcp", "Конфигурация", "", "outline")}</div>
+    <p>Локальный сервер для чтения отчётов. Запускается по запросу подключённого клиента.</p>
     <div class="line heading"><h2>Локальная история</h2>${btn("clear", "Очистить историю", "", "danger")}</div>
     <p>Данные хранятся на этом компьютере в %LOCALAPPDATA%\\WTF.</p>`;
 }
@@ -471,6 +474,32 @@ function render() {
     ${btn("nav", icon("settings"), "settings", "square " + (page === "settings" ? "active" : ""), "Настройки")}</header>
     <div class="content">${page === "overview" ? overview() : page === "activity" ? activity() : page === "categories" ? categoryPage() : settingsPage()}</div>`;
   observeIcons();
+}
+
+function mcpDialog() {
+  dialog("Подключить MCP", `
+    <label>Клиент<select id="mcp-format"><option value="codex">Codex · TOML</option><option value="json">Другой · JSON</option></select></label>
+    <label>Включить программы, сайты и интервалы<input type="checkbox" id="mcp-details"></label>
+    <p>По умолчанию доступны сводки и категории. Клиент может отправлять полученные данные облачной модели.</p>
+    <textarea id="mcp-code" readonly spellcheck="false" aria-label="Конфигурация MCP"></textarea>
+    <p id="mcp-hint"></p>`, "Готово");
+  const format = modal.querySelector<HTMLSelectElement>("#mcp-format")!;
+  const details = modal.querySelector<HTMLInputElement>("#mcp-details")!;
+  const code = modal.querySelector<HTMLTextAreaElement>("#mcp-code")!;
+  function update() {
+    const args = details.checked ? ["--mcp", "--details"] : ["--mcp"];
+    const command = state.executable;
+    const codex = format.value === "codex";
+    code.value = codex
+      ? `[mcp_servers.wtf]\ncommand = ${JSON.stringify(command)}\nargs = ${JSON.stringify(args)}`
+      : JSON.stringify({mcpServers: {wtf: {command, args}}}, null, 2);
+    modal.querySelector("#mcp-hint")!.textContent = codex
+      ? "Скопируйте блок в ~/.codex/config.toml и перезапустите клиент."
+      : "Добавьте запись wtf в mcpServers вашего клиента и перезапустите его.";
+  }
+  format.onchange = details.onchange = update;
+  code.onclick = () => code.select();
+  update();
 }
 
 function dialog(
@@ -722,6 +751,9 @@ document.addEventListener("click", (event) => {
       break;
     case "export":
       send("export");
+      break;
+    case "mcp":
+      mcpDialog();
       break;
     case "extension":
       dialog(

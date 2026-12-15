@@ -4,6 +4,7 @@ mod core;
 mod desktop;
 mod extension;
 mod icons;
+mod mcp;
 mod platform;
 mod report;
 mod storage;
@@ -47,6 +48,16 @@ enum Event {
 }
 
 fn main() {
+    let mut args = std::env::args().skip(1);
+    if args.next().as_deref() == Some("--mcp") {
+        let details = match (args.next().as_deref(), args.next()) {
+            (None, None) => false,
+            (Some("--details"), None) => true,
+            _ => std::process::exit(2),
+        };
+        let _ = mcp::serve(details);
+        return;
+    }
     if std::env::args()
         .nth(1)
         .is_some_and(|s| s.starts_with("chrome-extension://"))

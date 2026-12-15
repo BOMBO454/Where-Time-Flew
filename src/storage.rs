@@ -12,6 +12,30 @@ pub struct Store {
 }
 
 impl Store {
+    pub fn reader(path: &Path) -> Result<Self> {
+        let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        db.execute_batch("PRAGMA query_only=ON; BEGIN;")?;
+        let settings = Self::load_settings(&db)?;
+        Ok(Self {
+            db,
+            settings,
+            device: String::new(),
+            paused: 0,
+        })
+    }
+
+    fn load_settings(db: &Connection) -> Result<Settings> {
+        let value = db
+            .query_row("SELECT value FROM meta WHERE key='settings'", [], |r| {
+                r.get::<_, String>(0)
+            })
+            .optional()?;
+        Ok(value
+            .map(|s| serde_json::from_str(&s))
+            .transpose()?
+            .unwrap_or_default())
+    }
+
     pub fn open(path: &Path) -> Result<Self> {
         let db = Connection::open(path)?;
         db.execute_batch(
@@ -36,10 +60,7 @@ impl Store {
         };
         let device = get("device")?.unwrap_or_else(|| Uuid::new_v4().to_string());
         db.execute("INSERT OR IGNORE INTO meta VALUES('device',?)", [&device])?;
-        let settings = get("settings")?
-            .map(|s| serde_json::from_str(&s))
-            .transpose()?
-            .unwrap_or_default();
+        let settings = Self::load_settings(&db)?;
         let paused = get("paused")?.and_then(|s| s.parse().ok()).unwrap_or(0);
         Ok(Self {
             db,
@@ -164,7 +185,7 @@ impl Store {
     pub fn sessions(&self, from: i64, to: i64) -> Result<Vec<Session>> {
         let mut stmt = self.db.prepare(
             "SELECT id,source,max(start,?1),min(end,?2),idle
-            FROM sessions WHERE end>?1 AND start<?2 ORDER BY start DESC",
+            FROM sessions WHERE end>?1 AND start<?2 ORDER BY start DESC,id DESC",
         )?;
         Ok(stmt
             .query_map(params![from, to], |r| {

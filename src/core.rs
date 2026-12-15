@@ -207,14 +207,17 @@ impl Settings {
     }
 
     pub fn productive(&self, key: &str) -> bool {
-        self.rule(key).and_then(|r| {
-            r.score.or_else(|| {
-                self.categories
-                    .iter()
-                    .find(|c| c.id == r.category)
-                    .map(|c| c.score)
-            })
-        }) == Some(1)
+        self.classify(key).1 == 1
+    }
+
+    pub fn classify(&self, key: &str) -> (Option<&Category>, i8) {
+        let rule = self.rule(key);
+        let category = rule.and_then(|r| self.categories.iter().find(|c| c.id == r.category));
+        let score = rule
+            .and_then(|r| r.score)
+            .or_else(|| category.map(|c| c.score))
+            .unwrap_or(0);
+        (category, score)
     }
 }
 

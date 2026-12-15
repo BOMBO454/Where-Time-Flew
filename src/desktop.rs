@@ -70,6 +70,7 @@ impl Report {
             "paused": tracker.db.paused,
             "idle": tracker.idle,
             "autostart": platform::autostart(),
+            "executable": std::env::current_exe()?,
             "from": from,
             "to": to
         });
