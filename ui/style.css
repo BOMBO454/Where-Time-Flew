@@ -123,14 +123,9 @@ header {
   margin-right: 24px;
 }
 .brand span {
-  background: #268368;
-  color: white;
-  border-radius: 8px;
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  font-size: 18px;
+  background: center / contain no-repeat url(data:image/svg+xml;base64,/*MARK*/);
+  width: 32px;
+  height: 32px;
 }
 nav {
   gap: 4px;

@@ -2,6 +2,7 @@
 //! The parent owns SQLite. Pipes are private to the spawned process pair.
 use crate::Event;
 use anyhow::{Context, Result};
+use base64::{Engine, engine::general_purpose::STANDARD};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
@@ -12,10 +13,11 @@ use std::{
     thread,
 };
 use tao::{
-    dpi::LogicalSize,
+    dpi::{LogicalSize, PhysicalSize},
     event::{Event as WindowEventLoop, WindowEvent},
     event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy},
-    window::WindowBuilder,
+    platform::windows::{IconExtWindows, WindowBuilderExtWindows},
+    window::{Icon, WindowBuilder},
 };
 use wry::{WebContext, WebViewBuilder};
 
@@ -90,6 +92,8 @@ pub fn run(dir: &Path, settings: bool) -> Result<()> {
     let proxy = events.create_proxy();
     let icons = crate::icons::worker(dir, proxy.clone());
     let window = WindowBuilder::new()
+        .with_window_icon(Icon::from_resource(32512, Some(PhysicalSize::new(32, 32))).ok())
+        .with_taskbar_icon(Icon::from_resource(32512, Some(PhysicalSize::new(64, 64))).ok())
         .with_title("WTF  ·  Where Time Flew")
         .with_inner_size(LogicalSize::new(920., 760.))
         .with_min_inner_size(LogicalSize::new(610., 490.))
@@ -98,6 +102,10 @@ pub fn run(dir: &Path, settings: bool) -> Result<()> {
     let mut context = WebContext::new(Some(dir.join("WebView")));
     let html = include_str!("../ui/index.html")
         .replace("/*STYLE*/", include_str!("../ui/style.css"))
+        .replace(
+            "/*MARK*/",
+            &STANDARD.encode(include_bytes!("../site/mark.svg")),
+        )
         .replace("/*CODE*/", include_str!("../ui/dist/app.js"));
     let web = WebViewBuilder::new_with_web_context(&mut context)
         .with_initialization_script(format!("window.startSettings={settings}"))

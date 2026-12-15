@@ -468,7 +468,7 @@ function render() {
   ];
   const paused = state.paused > Date.now();
   const status = paused ? "Пауза" : state.idle ? "Простой" : "Идёт учёт";
-  root.innerHTML = `<header><div class="brand" title="Where Time Flew"><span>W</span>WTF</div>
+  root.innerHTML = `<header><div class="brand" title="Where Time Flew"><span aria-hidden="true"></span>WTF</div>
     <nav>${tabs.map(([k, t]) => btn("nav", t, k, page === k ? "active" : "")).join("")}</nav>
     ${btn(paused ? "resume" : "pause", '<span class="dot"></span>' + status + icon(paused ? "play" : "pause"), "", paused ? "status paused" : "status", paused ? "Возобновить" : "Приостановить")}
     ${btn("nav", icon("settings"), "settings", "square " + (page === "settings" ? "active" : ""), "Настройки")}</header>
