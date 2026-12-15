@@ -1,0 +1,10 @@
+/target/
+/node_modules/
+/ui/dist/
+/.codegraph/
+/.cursor/
+/devports.json
+/WTF*.exe
+*.sqlite3*
+*.csv
+.env

@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "WTF · Where Time Flew",
+  "description": "Передаёт домен активной вкладки локальному приложению Where Time Flew.",
+  "version": "0.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArLf+HlM+bGTVQcq25DmfXF672wKZUu7DJkNJoRzrjIqVCr8K3ooKB2lNHDgUw2oax5xoW0XipEf0J7nJYLNpBkN5V/lKWO7UUSd4QJ8HWI5fihCVlfRwudN1iSfu682bhMOJQwfwptgxlzFJDLJTXeH6yqRamBWDC8h5CIG36u8RylOYgU9B/TpQ63tZhoDCTwzv0qrAQ+LB6OWCTNoMsEIF3IXNG3SnI8wIX7y1V+0n4Ri6PlTTHdBxZQeFLQ9mfHw4wnWk70hKxuPbtu9tLiNH3nrMJwx3YaxHTOnojVigJhkdvo1A8grcYpsykzDyUNFjkp3PSqzpie8nFBHoEQIDAQAB",
+  "permissions": ["tabs", "nativeMessaging"],
+  "incognito": "not_allowed",
+  "background": { "service_worker": "worker.js" }
+}

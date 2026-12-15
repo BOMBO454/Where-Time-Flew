@@ -1,0 +1,10 @@
+{
+  "name": "where-time-flew",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p ui"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
